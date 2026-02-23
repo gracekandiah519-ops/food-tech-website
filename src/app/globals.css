@@ -1,0 +1,68 @@
+@import "tailwindcss";
+
+:root {
+  --dk: #1B4332;
+  --md: #2D6A4F;
+  --lt: #40916C;
+  --pl: #52B788;
+  --sf: #74C69D;
+  --ls: #95D5B2;
+  --xl: #B7E4C7;
+  --bg: #F0FAF5;
+  --en: #5FA8D3;
+  --warn: #E76F51;
+  --acc: #457B9D;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+/* Scrollbar styling */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #d1d5db;
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #9ca3af;
+}
+
+/* Chart container heights */
+.chart-hbar-container {
+  position: relative;
+  width: 100%;
+}
+
+/* News tag colors */
+.ntag-funding { background-color: #DBEAFE; color: #1E40AF; }
+.ntag-market { background-color: #FEF3C7; color: #92400E; }
+.ntag-regulation { background-color: #FEE2E2; color: #991B1B; }
+.ntag-glp1 { background-color: #E0E7FF; color: #3730A3; }
+.ntag-altprotein { background-color: #D1FAE5; color: #065F46; }
+.ntag-fermentation { background-color: #FCE7F3; color: #9D174D; }
+.ntag-ai { background-color: #EDE9FE; color: #5B21B6; }
+.ntag-sustainability { background-color: #ECFDF5; color: #064E3B; }
+.ntag-deals { background-color: #FFF7ED; color: #9A3412; }
+.ntag-supply { background-color: #F0F9FF; color: #075985; }
+
+/* Signal dots */
+.signal-up { background-color: #22c55e; }
+.signal-down { background-color: #ef4444; }
+.signal-neutral { background-color: #f59e0b; }
+
+/* Matrix table */
+.matrix-cell-has {
+  background-color: #D1FAE5;
+  color: #065F46;
+  font-weight: 600;
+}
+.matrix-cell-zero {
+  color: #d1d5db;
+}

@@ -1,0 +1,278 @@
+================================================================================
+  EUROPEAN B2B FOOD TECH STARTUP TRACKER — PROJECT SUMMARY
+  Created: February 2026
+================================================================================
+
+
+1. INTENT & PURPOSE
+================================================================================
+
+This is a public-facing intelligence platform for tracking early-stage European
+B2B food tech startups. It is designed to help investors, researchers, and
+strategists monitor the European food tech ecosystem with daily-updated market
+intelligence, detailed startup profiles, and trend analysis.
+
+The platform focuses on:
+  - Early-stage companies: Pre-Seed, Seed, Post-Seed, Angel, Accelerator, Early Stage
+  - B2B food tech: ingredients, supply chain, GLP-1, nutraceuticals, enabling tech
+  - European geography (including Turkey)
+  - Two company types: "Ingredient" innovators and "Enabler" technologies
+
+The site originated from a conversation with a Claude co-worker who built an
+automated daily agent to scan for these startups. The original static HTML
+dashboard and data were migrated into this full-stack web application.
+
+
+2. TECH STACK
+================================================================================
+
+  Frontend:    Next.js 16 (App Router) + React 19 + TypeScript
+  Styling:     Tailwind CSS v4 (green palette: #1B4332, #2D6A4F, #40916C)
+  Charts:      Chart.js via react-chartjs-2 (doughnuts + horizontal bars)
+  Data Layer:  Supabase (PostgreSQL) with Row-Level Security
+  Fetching:    SWR for client-side caching + revalidation
+  Hosting:     Vercel (with cron job support on Pro plan)
+  Automation:  Daily RSS scan cron job at 4 PM UTC
+
+
+3. PAGES & FEATURES
+================================================================================
+
+  / (Landing Page)
+    - Hero section with gradient background and CTAs
+    - Stats preview: 28+ startups, 14 countries, €35M+ funding tracked
+    - "How It Works" feature cards (Daily Scanning, Multi-Dimensional Analysis,
+      Market Intelligence)
+    - Coverage areas: Ingredient vs Enabler company types
+    - Call-to-action links to dashboard
+
+  /dashboard (Interactive Dashboard)
+    - KPI strip: total companies, ingredient %, enabler %, countries, funding
+    - Filter bar with 6 controls: search, type, category, technology, segment, stage
+    - 4 tabs:
+      1. Overview — 7 charts (IE doughnut, category bar, tech bar, segment bar,
+         country doughnut, industry doughnut, stage doughnut)
+      2. Deep Dive — Ingredient/Enabler detail cards with tech breakdowns,
+         Category × Technology cross-tabulation matrix
+      3. Company Directory — Sortable 9-column table with all companies
+      4. Market Pulse & News — Embedded news feed (same as /news)
+    - All filtering is client-side for instant responsiveness
+
+  /news (Market Pulse & News)
+    - Left column: Market signals (directional indicators), Key metrics
+      ($179.8B AI market, $76.9B alt protein, etc.), Investment sentiment bar
+    - Right column: Filterable news feed with 10 tag categories
+      (Funding, Market, Fermentation, Alt Protein, GLP-1, Regulation, AI,
+      Sustainability, Deals)
+
+
+4. API ROUTES
+================================================================================
+
+  GET  /api/companies        — Filtered, sorted, paginated company list
+  GET  /api/news             — News articles with tag filtering
+  GET  /api/market-signals   — Active market signals ordered by sort_order
+  GET  /api/stats            — Aggregated KPI statistics
+  POST /api/cron/daily-scan  — Daily RSS scan (protected by CRON_SECRET)
+
+  All GET endpoints have 5-minute cache with stale-while-revalidate.
+  The cron endpoint scans Vegconomist and AgFunderNews RSS feeds,
+  auto-tags articles by keyword, and upserts into the database.
+
+
+5. DATABASE SCHEMA (Supabase PostgreSQL)
+================================================================================
+
+  companies (28 rows)
+    - id, name (unique), country, stage, funding, funding_num,
+      ingredient_or_enabler, category, technology, segment, industry,
+      description, date_added, created_at, updated_at
+    - RLS: Public read access
+
+  news_articles (20 rows)
+    - id, title, slug (unique), date, summary, tags (text array),
+      source, source_url, created_at
+    - RLS: Public read access
+
+  market_signals (8 rows)
+    - id, direction (up/down/neutral), text (supports HTML),
+      sort_order, active, created_at
+    - RLS: Public read for active signals only
+
+  seen_startups (28 rows)
+    - id, name (unique), first_seen_date, created_at
+    - RLS: No public access (service role only)
+
+  scan_log (2 rows)
+    - id, scan_date, new_companies_found, total_companies_after,
+      new_articles_found, status, error_message, created_at
+    - RLS: No public access (service role only)
+
+  13 indexes on commonly filtered fields.
+  Trigger: updated_at auto-updates on company row modifications.
+
+
+6. DATA CURRENTLY TRACKED
+================================================================================
+
+  28 companies across 14 European countries:
+    - 19 Ingredient companies, 9 Enabler companies
+    - 7 with disclosed funding (€1.9M to €10.5M range)
+    - 9 categories, 21 technologies, 22 segments
+    - Stages: Pre-Seed, Seed, Post-Seed, Early Stage, Angel, Accelerator
+
+  20 news articles (Jan 15 – Feb 11, 2026):
+    - Topics: Funding rounds, FDA/regulatory milestones, market forecasts,
+      GLP-1 trends, alternative proteins, AI in food, fermentation
+
+  8 market signals:
+    - UP: EU €2B funding commitment, precision fermentation milestones,
+      GLP-1 opportunities
+    - NEUTRAL: Total VC funding trends, Europe's foodtech market share
+    - DOWN: Seed stage tightening, equity deal decline, cocoa crisis
+
+
+7. CLASSIFICATION DIMENSIONS
+================================================================================
+
+  Categories (9):
+    AgTech, Enabler, Flavor & Texture Development, Ingredient Innovation,
+    Logistics & Supply Chain, Other, Personalized Food Solutions,
+    Processing & Production, Sustainability & Waste Management
+
+  Technologies (21):
+    AgTech, AI & Data Technologies, Biomass Fermentation, Bioprocess Design,
+    Bioprocessing, Cellular Agriculture, Encapsulation, Enzymatic Process,
+    Hardware, Host Strain Development, Mechanical Process, Molecular Farming,
+    Other, Packaging, Personalized Nutrition, Precision Fermentation,
+    Scaffolding and Structure, Software, Supply Chain Management,
+    Traditional Fermentation, Upcycling
+
+  Segments (22):
+    AgTech, Bioprocess Optimization, Circular Economy, Cold Chain Management,
+    Colorant, Fats & Oils, Flavor Enhancer, Food Packaging, Food Traceability,
+    Food Waste Management, Functional Ingredient, Health & Wellness Products,
+    Other, Personalized Food Solutions, Personalized Nutrition, Plant Based,
+    Processing Equipment, Product, Proteins, Smart Food Logistics,
+    Sweeteners, Texturizing Agent
+
+  Stages (6):
+    Pre-Seed, Seed, Post-Seed, Early Stage, Angel, Accelerator
+
+
+8. FILE STRUCTURE
+================================================================================
+
+  food-tech-website/
+  ├── .env.example              # Template for environment variables
+  ├── .env.local                # Actual env vars (Supabase keys, cron secret)
+  ├── .gitignore                # Git ignore rules
+  ├── next.config.ts            # Next.js configuration
+  ├── package.json              # Dependencies and scripts
+  ├── postcss.config.js         # PostCSS / Tailwind config
+  ├── tsconfig.json             # TypeScript config (path alias @/* → ./src/*)
+  ├── vercel.json               # Vercel cron schedule (daily 4 PM UTC)
+  │
+  ├── scripts/
+  │   ├── setup-db.sql          # Full database migration (tables, indexes, RLS)
+  │   └── seed.ts               # Seed script (28 companies, 20 articles, 8 signals)
+  │
+  └── src/
+      ├── app/
+      │   ├── globals.css       # Tailwind imports, CSS vars, tag/signal colors
+      │   ├── layout.tsx        # Root layout (Navbar + Footer + metadata)
+      │   ├── page.tsx          # Landing page
+      │   ├── dashboard/
+      │   │   └── page.tsx      # Dashboard page (server component wrapper)
+      │   ├── news/
+      │   │   └── page.tsx      # News page (server component with header)
+      │   └── api/
+      │       ├── companies/route.ts       # GET: filtered company list
+      │       ├── news/route.ts            # GET: filtered news articles
+      │       ├── market-signals/route.ts  # GET: active market signals
+      │       ├── stats/route.ts           # GET: aggregated KPIs
+      │       └── cron/daily-scan/route.ts # POST: daily RSS scan
+      │
+      ├── components/
+      │   ├── dashboard/
+      │   │   ├── DashboardClient.tsx   # Main dashboard controller (filters, tabs, KPIs)
+      │   │   ├── FilterBar.tsx         # 6 filter controls + clear button
+      │   │   ├── KpiStrip.tsx          # 5 KPI metric cards
+      │   │   ├── TabNav.tsx            # 4-tab navigation
+      │   │   ├── OverviewCharts.tsx    # 7 Chart.js visualizations
+      │   │   ├── DeepDivePanel.tsx     # IE detail cards + cross-tab matrix
+      │   │   └── CompanyDirectory.tsx  # Sortable 9-column company table
+      │   ├── news/
+      │   │   └── MarketPulseNews.tsx   # Market signals + news feed
+      │   ├── layout/
+      │   │   ├── Navbar.tsx            # Fixed top nav with mobile hamburger
+      │   │   └── Footer.tsx            # Dark green footer
+      │   └── ui/
+      │       ├── Badge.tsx             # 7-variant badge component
+      │       ├── Card.tsx              # Reusable card wrapper
+      │       ├── Select.tsx            # Styled select dropdown
+      │       ├── DoughnutChart.tsx     # Chart.js doughnut (client-only)
+      │       └── HBarChart.tsx         # Chart.js horizontal bar (client-only)
+      │
+      ├── hooks/
+      │   ├── useCompanies.ts           # SWR hook for /api/companies
+      │   ├── useNews.ts               # SWR hook for /api/news
+      │   └── useMarketSignals.ts      # SWR hook for /api/market-signals
+      │
+      └── lib/
+          ├── types.ts                  # TypeScript interfaces (Company, NewsArticle, etc.)
+          ├── constants.ts              # Filter arrays, chart colors, news tags
+          ├── utils.ts                  # Helpers (countBy, uniqueCount, formatDate, etc.)
+          └── supabase/
+              ├── client.ts             # Browser Supabase client (anon key)
+              └── server.ts             # Server clients (cookie-based + service role)
+
+
+9. ENVIRONMENT VARIABLES NEEDED
+================================================================================
+
+  NEXT_PUBLIC_SUPABASE_URL       — Supabase project URL
+  NEXT_PUBLIC_SUPABASE_ANON_KEY  — Supabase publishable/anon key (frontend-safe)
+  SUPABASE_SERVICE_ROLE_KEY      — Supabase secret/service role key (server only)
+  CRON_SECRET                    — Secret for authenticating cron job requests
+
+
+10. HOW TO RUN LOCALLY
+================================================================================
+
+  1. npm install
+  2. Create .env.local with Supabase credentials (see .env.example)
+  3. Run setup-db.sql in Supabase SQL Editor
+  4. npx tsx scripts/seed.ts
+  5. npm run dev
+  6. Open http://localhost:3000
+
+
+11. HOW TO DEPLOY TO VERCEL
+================================================================================
+
+  1. Push project to GitHub
+  2. Import repo in Vercel dashboard
+  3. Set environment variables in Vercel project settings
+  4. Deploy — Vercel auto-detects Next.js
+  5. For the daily cron job, upgrade to Vercel Pro plan
+  6. Optionally add a custom domain
+
+
+12. ORIGIN
+================================================================================
+
+  This project was built based on a conversation with a Claude co-worker who
+  created an automated daily food tech startup scanner. The original outputs
+  included:
+    - food-tech-dashboard.html (static HTML dashboard with all data)
+    - food-tech-dashboard.jsx (React JSX version)
+    - food-tech-startup-history.json (deduplication history)
+    - Two PDF research reports
+
+  All data from the static dashboard was migrated into this full-stack
+  application with a real database, API layer, and automated daily scanning.
+
+================================================================================
+  END OF SUMMARY
+================================================================================
